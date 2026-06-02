@@ -2,6 +2,8 @@ package com.example.finalyearproject.controller;
 
 import com.example.finalyearproject.DTO.CourseEnrollment;
 import com.example.finalyearproject.DTO.CreateStudent;
+import com.example.finalyearproject.DTO.MaterialSummary;
+import com.example.finalyearproject.Enum.MaterialType;
 import com.example.finalyearproject.model.Course;
 import com.example.finalyearproject.service.CourseService;
 import com.example.finalyearproject.service.MaterialService;
@@ -47,6 +49,13 @@ public class StudentController {
     public ResponseEntity<?> getSpecificCourse(@PathVariable String courseCode, Authentication authentication) {
         Course course = courseService.getSpecificCourse(authentication, courseCode);
         return ResponseEntity.ok(course);
+    }
+
+    @GetMapping("/courses/{courseCode}/materials")
+    public List<MaterialSummary> listCourseMaterials(@PathVariable String courseCode,
+                                                     @RequestParam(required = false) MaterialType type,
+                                                     Authentication authentication) {
+        return studentService.listCourseMaterials(courseCode, type, authentication);
     }
 
     @GetMapping("/get/courses/{courseCode}/materials/{materialId}/download")
