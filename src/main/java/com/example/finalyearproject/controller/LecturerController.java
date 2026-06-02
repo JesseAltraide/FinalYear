@@ -4,7 +4,7 @@ import com.example.finalyearproject.DTO.CreateLecturer;
 import com.example.finalyearproject.DTO.LecturerEnrollCourse;
 import com.example.finalyearproject.model.Lecturer;
 import com.example.finalyearproject.service.LecturerService;
-import com.example.finalyearproject.service.NotesService;
+import com.example.finalyearproject.service.MaterialService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -21,32 +21,29 @@ public class LecturerController {
     private LecturerService lecturerService;
 
     @Autowired
-    private NotesService notesService;
+    private MaterialService materialService;
 
-    //create Lecturer
     @PostMapping("/create")
     public ResponseEntity<Lecturer> createLecturer(@RequestBody CreateLecturer createLecturer, Authentication authentication) {
         return lecturerService.createLecturer(createLecturer, authentication);
     }
 
-    //Enroll lecturer with a course
     @PostMapping("/enroll")
     public ResponseEntity<String> enrollLecturer(@RequestBody LecturerEnrollCourse lecturerEnrollCourse, Authentication authentication) {
-        return lecturerService.enrollCourse(lecturerEnrollCourse,  authentication);
+        return lecturerService.enrollCourse(lecturerEnrollCourse, authentication);
     }
 
-    //Upload file
     @PostMapping("/upload")
-    public ResponseEntity<String> uploadFile (@RequestParam("file")MultipartFile file, @RequestParam String courseCode, @RequestParam Integer week, Authentication authentication) throws IOException {
-        return lecturerService.uploadFile(file, courseCode,week, authentication);
+    public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file,
+                                             @RequestParam String courseCode,
+                                             @RequestParam Integer week,
+                                             @RequestParam(required = false) String topic,
+                                             Authentication authentication) throws IOException {
+        return lecturerService.uploadFile(file, courseCode, week, topic, authentication);
     }
 
-    //Download file
-    @GetMapping("/get/courses/{courseCode}/notes/{noteId}/download")
-    public ResponseEntity<byte[]> downloadFile(@PathVariable String courseCode, @PathVariable Integer noteId, Authentication authentication) throws IOException {
-        return notesService.downloadNotes(courseCode, noteId, authentication);
+    @GetMapping("/get/courses/{courseCode}/materials/{materialId}/download")
+    public ResponseEntity<byte[]> downloadFile(@PathVariable String courseCode, @PathVariable Integer materialId) {
+        return materialService.downloadMaterial(courseCode, materialId);
     }
-
-    //After this crosscheck the admin then start the frontend
-
 }

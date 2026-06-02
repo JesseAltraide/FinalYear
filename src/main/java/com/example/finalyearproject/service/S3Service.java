@@ -1,9 +1,8 @@
 package com.example.finalyearproject.service;
 
-import com.example.finalyearproject.model.Users;
+import com.example.finalyearproject.Enum.MaterialType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.ResponseBytes;
@@ -22,31 +21,34 @@ public class S3Service {
     @Autowired
     private S3Client s3Client;
 
-    @Autowired
-    private UserService userService;
-
     @Value("${aws.bucket.name}")
     private String bucketName;
 
-    public String uploadFile(MultipartFile file, String courseCode, Integer week) throws IOException {
+    public String uploadFile(MultipartFile file, String courseCode, MaterialType type, Integer week) throws IOException {
 
         String fileName = file.getOriginalFilename();
 
-        String key = "courses/" + courseCode + "/week" + week + "/"
+        String prefix = switch (type) {
+            case NOTE -> "notes/week-" + (week == null ? "unknown" : week);
+            case PAST_QUESTION -> "past-questions";
+            case FYP -> "fyp";
+        };
+
+        String key = "courses/" + courseCode + "/" + prefix + "/"
                 + System.currentTimeMillis() + "-" + fileName;
 
         s3Client.putObject(
                 PutObjectRequest.builder()
-                .bucket(bucketName)
-                .key(key)
-                .build(),
+                        .bucket(bucketName)
+                        .key(key)
+                        .build(),
                 RequestBody.fromBytes(file.getBytes()));
 
         return key;
     }
 
     public byte[] downloadFile(String key) {
-        try{
+        try {
             ResponseBytes<GetObjectResponse> objectAsBytes = s3Client.getObjectAsBytes(GetObjectRequest
                     .builder()
                     .bucket(bucketName)
@@ -54,10 +56,8 @@ public class S3Service {
                     .build());
 
             return objectAsBytes.asByteArray();
-        }catch (S3Exception e){
+        } catch (S3Exception e) {
             throw new RuntimeException("Failed to download file!", e);
         }
     }
-
-
 }

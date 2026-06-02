@@ -30,10 +30,7 @@ public class Course {
     private List<Lecturer> lecturers;
 
     @OneToMany(mappedBy = "course")
-    private List<Notes> notes;
-
-    @OneToMany(mappedBy = "course")
-    private List<PastQuestions> pastQuestions;
+    private List<Material> materials;
 
     public Course() {
     }
@@ -78,19 +75,11 @@ public class Course {
         this.lecturers = lecturers;
     }
 
-    public List<Notes> getNotes() {
-        return notes;
+    public List<Material> getMaterials() {
+        return materials;
     }
 
-    public void setNotes(List<Notes> notes) {
-        this.notes = notes;
-    }
-
-    public List<PastQuestions> getPastQuestions() {
-        return pastQuestions;
-    }
-
-    public void setPastQuestions(List<PastQuestions> pastQuestions) {
-        this.pastQuestions = pastQuestions;
+    public void setMaterials(List<Material> materials) {
+        this.materials = materials;
     }
 }

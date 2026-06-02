@@ -17,8 +17,6 @@ public class Lecturer {
     private Users user;
     @ManyToMany(mappedBy = "lecturers")
     private List<Course> courses;
-    @OneToMany(mappedBy = "lecturer")
-    private List<Notes> notes;
 
     public Lecturer() {
 
