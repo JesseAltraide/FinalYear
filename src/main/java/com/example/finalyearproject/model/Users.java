@@ -16,6 +16,7 @@ public class Users {
     @Column(unique = true)
     private String email;
     private String password;
+    @Enumerated(EnumType.STRING)
     private Roles role;
     private Date createdAt;
 

@@ -17,13 +17,8 @@ public class MyUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Users user = userRepo.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));;
-        if (user == null) {
-            throw new UsernameNotFoundException(email);
-        }
+        Users user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException(email));
         return new MyUserDetails(user);
     }
-
-
-
 }

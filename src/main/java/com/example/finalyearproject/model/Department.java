@@ -12,6 +12,7 @@ public class Department {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer departmentId;
+    @Enumerated(EnumType.STRING)
     private Level maxLevel;
 
     @OneToMany(mappedBy = "department")

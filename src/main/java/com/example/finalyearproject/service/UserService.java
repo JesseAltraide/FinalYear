@@ -2,6 +2,9 @@ package com.example.finalyearproject.service;
 
 import com.example.finalyearproject.DTO.CreateUser;
 import com.example.finalyearproject.DTO.LoginUser;
+import com.example.finalyearproject.Enum.Roles;
+import com.example.finalyearproject.exception.ForbiddenException;
+import com.example.finalyearproject.exception.NotFoundException;
 import com.example.finalyearproject.model.Users;
 import com.example.finalyearproject.repo.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +23,7 @@ import java.util.Date;
 public class UserService {
 
     @Autowired
-    UserRepo  userRepo;
+    UserRepo userRepo;
 
     @Autowired
     AuthenticationManager authenticationManager;
@@ -30,7 +33,16 @@ public class UserService {
 
     BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
-    public String createUser(CreateUser createUser) {
+    public ResponseEntity<String> createUser(CreateUser createUser) {
+
+        if (createUser.getRole() == Roles.ADMIN) {
+            long existingAdmins = userRepo.countByRole(Roles.ADMIN);
+            if (existingAdmins > 0) {
+                throw new ForbiddenException(
+                        "ADMIN role cannot be self-registered. Ask an existing admin to invite you."
+                );
+            }
+        }
 
         Users user = new Users();
         user.setFirstName(createUser.getFirstName());
@@ -41,30 +53,27 @@ public class UserService {
         user.setRole(createUser.getRole());
         userRepo.save(user);
 
-        return "User Created";
+        return ResponseEntity.status(HttpStatus.CREATED).body("User Created");
     }
 
     public ResponseEntity<String> loginuser(LoginUser loginUser) {
 
-        Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginUser.getEmail(), loginUser.getPassword()));
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(loginUser.getEmail(), loginUser.getPassword()));
 
         if (authentication.isAuthenticated()) {
-
             String role = authentication.getAuthorities().stream()
                     .findFirst().map(GrantedAuthority::getAuthority).orElse("ROLE_CANDIDATE");
 
-
-            return new ResponseEntity<>(jwtService.generateToken(loginUser.getEmail(), role),  HttpStatus.OK);
+            return new ResponseEntity<>(jwtService.generateToken(loginUser.getEmail(), role), HttpStatus.OK);
         }
 
         return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-
     }
 
-    public Users findUser (Authentication authentication) {
+    public Users findUser(Authentication authentication) {
         String userEmail = authentication.getName();
-        return userRepo.findByEmail(userEmail).orElseThrow(() -> new RuntimeException("User not found"));
+        return userRepo.findByEmail(userEmail)
+                .orElseThrow(() -> new NotFoundException("User not found"));
     }
-
-    //Create a function where the user fills the required field for their roles and then it's stored in their respective tables
 }

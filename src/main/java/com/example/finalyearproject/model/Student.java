@@ -11,6 +11,7 @@ public class Student {
     @Id
     @Column(unique = true)
     private String matricNo;
+    @Enumerated(EnumType.STRING)
     private Level level;
     @ManyToOne
     @JoinColumn(name = "department_id")
