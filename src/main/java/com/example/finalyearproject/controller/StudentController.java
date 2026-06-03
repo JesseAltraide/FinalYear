@@ -2,9 +2,11 @@ package com.example.finalyearproject.controller;
 
 import com.example.finalyearproject.DTO.CourseEnrollment;
 import com.example.finalyearproject.DTO.CreateStudent;
+import com.example.finalyearproject.DTO.MaterialSummary;
+import com.example.finalyearproject.Enum.MaterialType;
 import com.example.finalyearproject.model.Course;
 import com.example.finalyearproject.service.CourseService;
-import com.example.finalyearproject.service.NotesService;
+import com.example.finalyearproject.service.MaterialService;
 import com.example.finalyearproject.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -26,12 +28,11 @@ public class StudentController {
     private CourseService courseService;
 
     @Autowired
-    private NotesService notesService;
+    private MaterialService materialService;
 
     @PostMapping("/create")
-    public ResponseEntity<String> createStudent(@RequestBody CreateStudent createstudent, Authentication authentication ) {
+    public ResponseEntity<String> createStudent(@RequestBody CreateStudent createstudent, Authentication authentication) {
         return studentService.createstudent(createstudent, authentication);
-        //Try to find out if I need to pass the Authentication
     }
 
     @PostMapping("/enroll")
@@ -40,30 +41,33 @@ public class StudentController {
     }
 
     @GetMapping("/getAllCourses")
-    public List<Course> getStudentCourses (Authentication authentication) {
+    public List<Course> getStudentCourses(Authentication authentication) {
         return courseService.getAllCourses(authentication);
     }
 
     @GetMapping("/get/{courseCode}")
     public ResponseEntity<?> getSpecificCourse(@PathVariable String courseCode, Authentication authentication) {
-
         Course course = courseService.getSpecificCourse(authentication, courseCode);
         return ResponseEntity.ok(course);
     }
 
-    @GetMapping("/get/courses/{courseCode}/notes/{noteId}/download")
-    public ResponseEntity<byte[]> downloadFile(@PathVariable String courseCode, @PathVariable Integer noteId, Authentication authentication) throws IOException {
-        return notesService.downloadNotes(courseCode, noteId, authentication);
+    @GetMapping("/courses/{courseCode}/materials")
+    public List<MaterialSummary> listCourseMaterials(@PathVariable String courseCode,
+                                                     @RequestParam(required = false) MaterialType type,
+                                                     Authentication authentication) {
+        return studentService.listCourseMaterials(courseCode, type, authentication);
     }
 
-    //Upload for fyp
+    @GetMapping("/get/courses/{courseCode}/materials/{materialId}/download")
+    public ResponseEntity<byte[]> downloadFile(@PathVariable String courseCode, @PathVariable Integer materialId) {
+        return materialService.downloadMaterial(courseCode, materialId);
+    }
+
     @PostMapping("/upload/fyp")
-    public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file,String courseCode, Authentication authentication) throws IOException {
-        return studentService.uploadFypPapers(file, courseCode, authentication);
+    public ResponseEntity<String> uploadFypPaper(@RequestParam("file") MultipartFile file,
+                                                 @RequestParam String courseCode,
+                                                 @RequestParam(required = false) String topic,
+                                                 Authentication authentication) throws IOException {
+        return studentService.uploadFypPapers(file, courseCode, topic, authentication);
     }
-
-    //Think about things to add
-
-    //Move on to lecturer controller
-
 }

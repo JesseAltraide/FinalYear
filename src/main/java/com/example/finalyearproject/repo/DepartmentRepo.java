@@ -1,12 +1,9 @@
 package com.example.finalyearproject.repo;
 
-import com.example.finalyearproject.model.Notes;
+import com.example.finalyearproject.model.Department;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface NotesRepo extends JpaRepository<Notes, Integer> {
-
-
-
+public interface DepartmentRepo extends JpaRepository<Department, Integer> {
 }

@@ -12,7 +12,5 @@ public interface LecturerRepo extends JpaRepository<Lecturer, String> {
 
     Optional<Lecturer> findById(String lecturerId);
 
-    Optional<Lecturer> findByCourseCode(String courseCode);
-
     Optional<Lecturer> findByUser(Users user);
 }

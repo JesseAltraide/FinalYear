@@ -14,5 +14,5 @@ public interface CourseRepo extends JpaRepository<Course, String> {
     Optional<Course> findByCourseCode(String courseCode);
 
     @Query("SELECT sc.course FROM StudentCourse sc where sc.student.matricNo = :studentMatricNo")
-    Optional<List<Course>> findCoursesByStudentMatricNo(String studentMatricNo);
+    List<Course> findCoursesByStudentMatricNo(String studentMatricNo);
 }
